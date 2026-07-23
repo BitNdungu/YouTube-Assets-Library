@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YT Asset Library</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">&#9873;</span>
+      <div class="brand-text">
+        <h1>YT Asset Library</h1>
+        <p>Football clip research &amp; tagging</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="addAssetBtn" type="button">+ Add Asset</button>
+  </header>
+
+  <section class="toolbar">
+    <label class="search-field">
+      <span class="search-icon" aria-hidden="true">&#8981;</span>
+      <input type="text" id="searchInput" placeholder="Search title, tags, notes&hellip;" autocomplete="off">
+    </label>
+
+    <select id="countryFilter" aria-label="Filter by country">
+      <option value="">All Countries</option>
+    </select>
+
+    <select id="categoryFilter" aria-label="Filter by category">
+      <option value="">All Categories</option>
+    </select>
+
+    <div class="toolbar-utils">
+      <span class="asset-count" id="assetCount">0 assets</span>
+      <button class="btn btn-ghost" id="exportBtn" type="button" title="Download current data as assets.json">Export</button>
+      <button class="btn btn-ghost" id="resetBtn" type="button" title="Reset to the 10 sample assets">Reset</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="asset-grid" id="assetGrid"></div>
+    <div class="empty-state" id="emptyState" hidden>
+      <p>No assets match your search or filters.</p>
+    </div>
+  </main>
+
+</div>
+
+<!-- Add / Edit modal -->
+<div class="modal-overlay" id="formModalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal-header">
+      <h2 id="formModalTitle">Add Asset</h2>
+      <button class="icon-btn" id="closeFormBtn" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <form id="assetForm" class="modal-body" novalidate>
+      <input type="hidden" id="assetId">
+
+      <div class="field">
+        <label for="titleInput">Title</label>
+        <input type="text" id="titleInput" required placeholder="e.g. Hakimi&rsquo;s Panenka vs Spain">
+      </div>
+
+      <div class="field">
+        <label for="urlInput">YouTube URL</label>
+        <input type="url" id="urlInput" required placeholder="https://www.youtube.com/watch?v=&hellip;">
+      </div>
+
+      <div class="field">
+        <label for="videoIdInput">Video ID <span class="hint">(auto-filled from URL)</span></label>
+        <input type="text" id="videoIdInput" required placeholder="e.g. dQw4w9WgXcQ">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="countryInput">Country</label>
+          <input type="text" id="countryInput" list="countryList" required placeholder="e.g. Morocco">
+          <datalist id="countryList"></datalist>
+        </div>
+        <div class="field">
+          <label for="categoryInput">Category</label>
+          <input type="text" id="categoryInput" list="categoryList" required placeholder="e.g. Goals">
+          <datalist id="categoryList"></datalist>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tagsInput">Tags <span class="hint">(comma-separated)</span></label>
+        <input type="text" id="tagsInput" placeholder="e.g. Salah, Premier League, Solo Run">
+      </div>
+
+      <div class="field">
+        <label for="notesInput">Notes</label>
+        <textarea id="notesInput" rows="3" placeholder="Research notes, editorial ideas&hellip;"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="startInput">Start <span class="hint">(mm:ss or seconds)</span></label>
+          <input type="text" id="startInput" placeholder="0:00">
+        </div>
+        <div class="field">
+          <label for="endInput">End <span class="hint">(mm:ss or seconds)</span></label>
+          <input type="text" id="endInput" placeholder="0:30">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Rating</label>
+          <div class="star-input" id="ratingInput">
+            <button type="button" class="star" data-value="1">&#9733;</button>
+            <button type="button" class="star" data-value="2">&#9733;</button>
+            <button type="button" class="star" data-value="3">&#9733;</button>
+            <button type="button" class="star" data-value="4">&#9733;</button>
+            <button type="button" class="star" data-value="5">&#9733;</button>
+          </div>
+        </div>
+        <div class="field checkbox-field-group">
+          <label class="checkbox-field"><input type="checkbox" id="downloadedInput"> Downloaded</label>
+          <label class="checkbox-field"><input type="checkbox" id="usedInput"> Used</label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="cancelFormBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Asset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Preview modal -->
+<div class="modal-overlay" id="previewModalOverlay" hidden>
+  <div class="modal modal-preview" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-header">
+      <h2 id="previewTitle">Preview</h2>
+      <button class="icon-btn" id="closePreviewBtn" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="preview-frame-wrap">
+      <iframe id="previewFrame" src="" title="YouTube preview"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen></iframe>
+    </div>
+    <p class="preview-meta" id="previewMeta"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="script.js"></script>
+</body>
+</html>
